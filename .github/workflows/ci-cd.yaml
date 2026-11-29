@@ -9,6 +9,8 @@ on:
 permissions:
   contents: read
   id-token: write
+  security-events: write
+  pull-requests: write
 
 env:
   COMMIT_SHA: ${{ github.sha }}

@@ -11,8 +11,7 @@ terraform {
 
 
 provider "aws" {
-  region  = "ap-south-1"
-  profile = "pa-abhradip"
+  region = "ap-south-1"
 
   default_tags {
     tags = {

@@ -5,7 +5,6 @@ on:
 
 env:
   TF_VERSION: 1.17.1
-  TFC_ORG: ecom
   AWS_REGION: ap-south-1
   TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache
 
@@ -37,12 +36,6 @@ jobs:
       - name: Terraform Format
         id: fmt
         run: terraform fmt -check -recursive
-
-      - name: configure aws credentials
-        uses: aws-actions/configure-aws-credentials@v6.2.0
-        with:
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
 
       - uses: actions/cache@v6.1.0
         with:

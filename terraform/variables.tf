@@ -15,6 +15,7 @@ variable "project_name" {
 }
 
 variable "repo_name" {
-  type    = string
-  default = "AWS-Serverless-Social-Media"
+  description = "GitHub repository in owner/repository format"
+  type        = string
+  default     = "abhraddippaul/AWS-Serverless-Social-Media"
 }

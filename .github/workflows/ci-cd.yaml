@@ -1,0 +1,43 @@
+name: CI and CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  COMMIT_SHA: ${{ github.sha }}
+
+jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      terraform: ${{ steps.filter.outputs.terraform }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Filter changed paths
+        uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          filters: |
+            terraform:
+              - 'Terraform/**'
+              - '.github/workflows/terraform-ci.yaml'
+              - '.github/workflows/ci-cd.yaml'
+
+  terraform:
+    name: Terraform
+    needs: detect-changes
+    if: needs.detect-changes.outputs.terraform == 'true'
+    strategy:
+      matrix:
+        stack: [Terraform]
+    uses: ./.github/workflows/terraform-ci.yaml
+    secrets: inherit

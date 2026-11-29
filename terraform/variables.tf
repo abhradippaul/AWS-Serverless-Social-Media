@@ -11,4 +11,10 @@ variable "environment" {
 variable "project_name" {
   description = "Project Name"
   type        = string
+  default     = "AWS-Serverless-Social-Media"
+}
+
+variable "repo_name" {
+  type    = string
+  default = "AWS-Serverless-Social-Media"
 }

@@ -45,7 +45,7 @@ jobs:
             ${{ runner.os }}-terraform-
 
       - name: Terraform Init
-        run: terraform init -upgrade
+        run: terraform init -backend=false -upgrade
 
       - name: Terraform Validate
         id: validate

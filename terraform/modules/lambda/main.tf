@@ -85,7 +85,7 @@ resource "aws_lambda_function_url" "this" {
       allow_headers     = cors.value.allow_headers
       allow_methods     = cors.value.allow_methods
       allow_origins     = cors.value.allow_origins
-      expose_headers     = cors.value.expose_headers
+      expose_headers    = cors.value.expose_headers
       max_age           = cors.value.max_age
     }
   }

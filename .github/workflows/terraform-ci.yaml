@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./Terraform
+        working-directory: ./terraform
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -73,7 +73,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
-          scan-ref: ./Terraform
+          scan-ref: ./terraform
           format: sarif
           output: trivy-results.sarif
           hide-progress: true
@@ -89,7 +89,7 @@ jobs:
         uses: bridgecrewio/checkov-action@master
         continue-on-error: true
         with:
-          directory: ./Terraform
+          directory: ./terraform
           framework: terraform
           output_format: sarif
           output_file_path: checkov-results.sarif
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./Terraform
+        working-directory: ./terraform
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.0
@@ -147,8 +147,8 @@ jobs:
         with:
           name: terraform-plan
           path: |
-            Terraform/tfplan
-            Terraform/tfplan.txt
+            terraform/tfplan
+            terraform/tfplan.txt
           retention-days: 5
 
   terraform-apply:
@@ -161,7 +161,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: ./Terraform
+        working-directory: ./terraform
 
     environment:
       name: production    # Optional: require manual approval in GitHub Environments
@@ -196,7 +196,7 @@ jobs:
         uses: actions/download-artifact@v8.0.1
         with:
           name: terraform-plan
-          path: Terraform
+          path: terraform
 
       # - name: Terraform Apply
       #   run: terraform apply -auto-approve tfplan

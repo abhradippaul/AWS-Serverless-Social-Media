@@ -30,7 +30,7 @@ jobs:
         with:
           filters: |
             terraform:
-              - 'Terraform/**'
+              - 'terraform/**'
               - '.github/workflows/terraform-ci.yaml'
               - '.github/workflows/ci-cd.yaml'
 

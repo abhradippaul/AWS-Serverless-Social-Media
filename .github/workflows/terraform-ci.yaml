@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./terraform
+        working-directory: ./Terraform
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -45,7 +45,7 @@ jobs:
             ${{ runner.os }}-terraform-
 
       - name: Terraform Init
-        run: terraform init -backend=false -upgrade
+        run: terraform init -backend=false
 
       - name: Terraform Validate
         id: validate
@@ -66,14 +66,13 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
-          scan-ref: ./terraform
+          scan-ref: ./Terraform
           format: sarif
           output: trivy-results.sarif
           hide-progress: true
           severity: CRITICAL,HIGH
 
       - name: Upload Trivy scan results to GitHub Security tab
-        if: always()
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
@@ -82,7 +81,7 @@ jobs:
         uses: bridgecrewio/checkov-action@master
         continue-on-error: true
         with:
-          directory: ./terraform
+          directory: ./Terraform
           framework: terraform
           output_format: sarif
           output_file_path: checkov-results.sarif
@@ -90,7 +89,6 @@ jobs:
  
       - name: Upload Checkov SARIF
         uses: github/codeql-action/upload-sarif@v4
-        if: success()
         with:
           sarif_file: checkov-results.sarif
 

@@ -13,18 +13,43 @@ permissions:
   contents: read
 
 jobs:
+  resolve-env:
+    name: Resolve Target Environment
+    runs-on: ubuntu-latest
+    outputs:
+      env: ${{ steps.set-env.outputs.env }}
+    steps:
+      - name: Determine environment from branch
+        id: set-env
+        run: |
+          BRANCH="${{ github.event_name == 'pull_request' && github.base_ref || github.ref_name }}"
+          case "$BRANCH" in
+            dev)
+              echo "env=dev" >> "$GITHUB_OUTPUT"
+              ;;
+            staging)
+              echo "env=staging" >> "$GITHUB_OUTPUT"
+              ;;
+            main)
+              echo "env=prod" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "No matching Terraform environment for branch '$BRANCH'."
+              echo "env=" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
   # ---------------------------------------------------------------------
   # 4. IaC SECURITY SCAN (Terraform / Kubernetes manifests)
   # ---------------------------------------------------------------------
   terraform-validate:
-    name: Validate (${{ matrix.env }})
+    name: Validate (${{ needs.resolve-env.outputs.env }})
+    needs: resolve-env
+    if: needs.resolve-env.outputs.env != ''
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        env: [dev, staging, prod]
     defaults:
       run:
-        working-directory: ./Terraform/environments/${{ matrix.env }}
+        working-directory: ./Terraform/environments/${{ needs.resolve-env.outputs.env }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -109,15 +134,13 @@ jobs:
           sarif_file: checkov-results.sarif
 
   terraform-plan:
-    name: Terraform Plan (${{ matrix.env }})
-    needs: ["security-scanning", "terraform-validate"]
+    name: Terraform Plan (${{ needs.resolve-env.outputs.env }})
+    needs: [resolve-env, security-scanning, terraform-validate]
+    if: needs.resolve-env.outputs.env != ''
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        env: [dev, staging, prod]
     defaults:
       run:
-        working-directory: ./Terraform/environments/${{ matrix.env }}
+        working-directory: ./Terraform/environments/${{ needs.resolve-env.outputs.env }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.0
@@ -147,7 +170,7 @@ jobs:
         run: terraform init -upgrade
 
       - name: Terraform Plan
-        run: terraform plan -var-file="${{ matrix.env }}.tfvars" -out=tfplan
+        run: terraform plan -var-file="${{ needs.resolve-env.outputs.env }}.tfvars" -out=tfplan
 
       - name: Save Plan Text
         run: terraform show -no-color tfplan > tfplan.txt
@@ -155,27 +178,23 @@ jobs:
       - name: Upload Plan
         uses: actions/upload-artifact@v7
         with:
-          name: terraform-plan-${{ matrix.env }}
+          name: terraform-plan-${{ needs.resolve-env.outputs.env }}
           path: |
-            Terraform/environments/${{ matrix.env }}/tfplan
-            Terraform/environments/${{ matrix.env }}/tfplan.txt
+            Terraform/environments/${{ needs.resolve-env.outputs.env }}/tfplan
+            Terraform/environments/${{ needs.resolve-env.outputs.env }}/tfplan.txt
           retention-days: 5
 
   terraform-apply:
-    name: Terraform Apply (${{ matrix.env }})
-    needs: terraform-plan
+    name: Terraform Apply (${{ needs.resolve-env.outputs.env }})
+    needs: [resolve-env, terraform-plan]
     runs-on: ubuntu-latest
 
     # Only run on pushes to main, staging, or dev
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/dev')
-
-    strategy:
-      matrix:
-        env: [dev, staging, prod]
+    if: github.event_name == 'push' && needs.resolve-env.outputs.env != ''
 
     defaults:
       run:
-        working-directory: ./Terraform/environments/${{ matrix.env }}
+        working-directory: ./Terraform/environments/${{ needs.resolve-env.outputs.env }}
 
     environment:
       name: production    # Optional: require manual approval in GitHub Environments
@@ -211,8 +230,8 @@ jobs:
       - name: Download Plan
         uses: actions/download-artifact@v8.0.1
         with:
-          name: terraform-plan-${{ matrix.env }}
-          path: Terraform/environments/${{ matrix.env }}
+          name: terraform-plan-${{ needs.resolve-env.outputs.env }}
+          path: Terraform/environments/${{ needs.resolve-env.outputs.env }}
 
       # - name: Terraform Apply
       #   run: terraform apply -auto-approve tfplan

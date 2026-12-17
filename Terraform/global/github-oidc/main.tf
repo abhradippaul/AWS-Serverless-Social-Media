@@ -20,7 +20,7 @@ data "aws_iam_policy_document" "oidc" {
 
     condition {
       test     = "StringLike"
-      values   = ["repo:${var.repo_name}:*"]
+      values   = [for branch in var.allowed_branches : "repo:${var.repo_name}:ref:refs/heads/${branch}"]
       variable = "token.actions.githubusercontent.com:sub"
     }
   }

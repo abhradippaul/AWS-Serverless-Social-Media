@@ -19,8 +19,11 @@ data "aws_iam_policy_document" "oidc" {
     }
 
     condition {
-      test     = "StringLike"
-      values   = [for branch in var.allowed_branches : "repo:${var.repo_name}:ref:refs/heads/${branch}"]
+      test = "StringLike"
+      values = concat(
+        [for branch in var.allowed_branches : "repo:${var.repo_name}:ref:refs/heads/${branch}"],
+        var.allow_pull_requests ? ["repo:${var.repo_name}:pull_request"] : []
+      )
       variable = "token.actions.githubusercontent.com:sub"
     }
   }

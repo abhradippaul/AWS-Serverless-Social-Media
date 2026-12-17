@@ -15,3 +15,9 @@ variable "allowed_branches" {
   type        = list(string)
   default     = ["main", "staging", "dev"]
 }
+
+variable "allow_pull_requests" {
+  description = "Whether pull_request workflows can assume the OIDC role (e.g. for terraform plan)"
+  type        = bool
+  default     = true
+}

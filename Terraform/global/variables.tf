@@ -7,7 +7,7 @@ variable "project_name" {
 variable "repo_name" {
   description = "GitHub repository in owner/repository format"
   type        = string
-  default     = "abhraddippaul/AWS-Serverless-Social-Media"
+  default     = "abhradippaul/AWS-Serverless-Social-Media"
 }
 
 variable "allowed_branches" {

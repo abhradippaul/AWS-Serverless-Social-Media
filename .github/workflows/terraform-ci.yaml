@@ -9,9 +9,9 @@ on:
       AWS_REGION:
         required: true
         type: string
-      TF_PLUGIN_CACHE_DIR:
-        required: true
-        type: string
+
+env:
+  TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache
 
 permissions:
   contents: read
@@ -74,7 +74,7 @@ jobs:
 
       - uses: actions/cache@v6.1.0
         with:
-          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-
@@ -167,7 +167,7 @@ jobs:
 
       - uses: actions/cache@v6.0.0
         with:
-          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-
@@ -225,7 +225,7 @@ jobs:
 
       - uses: actions/cache@v6.0.0
         with:
-          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-

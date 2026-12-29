@@ -1,16 +1,22 @@
 name: Terraform CI
 
 on:
-  workflow_call: {}   # allows ci.yaml to invoke this as a job
-
-env:
-  TF_VERSION: 1.17.1
-  AWS_REGION: ap-south-1
-  TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache
+  workflow_call:
+    inputs:
+      TF_VERSION:
+        required: true
+        type: string
+      AWS_REGION:
+        required: true
+        type: string
+      TF_PLUGIN_CACHE_DIR:
+        required: true
+        type: string
 
 permissions:
-  id-token: write # This is required for requesting the JWT
   contents: read
+  id-token: write
+  security-events: write
 
 jobs:
   resolve-env:
@@ -57,8 +63,8 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4.0.1
         with:
-          terraform_version: ${{ env.TF_VERSION }}
-        
+          terraform_version: ${{ inputs.TF_VERSION }}
+
       - run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
       - name: Terraform Format
@@ -68,7 +74,7 @@ jobs:
 
       - uses: actions/cache@v6.1.0
         with:
-          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-
@@ -104,7 +110,7 @@ jobs:
       - name: Upload Trivy scan results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: 'trivy-results.sarif'
+          sarif_file: "trivy-results.sarif"
 
       - uses: terraform-linters/setup-tflint@v6.3.2
         name: Setup TFLint
@@ -127,7 +133,7 @@ jobs:
           output_format: sarif
           output_file_path: checkov-results.sarif
           soft_fail: false
- 
+
       - name: Upload Checkov SARIF
         uses: github/codeql-action/upload-sarif@v4
         with:
@@ -148,7 +154,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: ${{ env.TF_VERSION }}
+          terraform_version: ${{ inputs.TF_VERSION }}
 
       - run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
@@ -157,11 +163,11 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_IAM_ROLE_ARN }}
           role-session-name: github-actions-terraform-plan
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ inputs.AWS_REGION }}
 
       - uses: actions/cache@v6.0.0
         with:
-          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-
@@ -197,7 +203,7 @@ jobs:
         working-directory: ./Terraform/environments/${{ needs.resolve-env.outputs.env }}
 
     environment:
-      name: production    # Optional: require manual approval in GitHub Environments
+      name: production # Optional: require manual approval in GitHub Environments
 
     steps:
       - name: Checkout
@@ -206,7 +212,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: ${{ env.TF_VERSION }}
+          terraform_version: ${{ inputs.TF_VERSION }}
 
       - run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
@@ -215,11 +221,11 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_IAM_ROLE_ARN }}
           role-session-name: github-actions-terraform-apply
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ inputs.AWS_REGION }}
 
       - uses: actions/cache@v6.0.0
         with:
-          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ inputs.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-terraform-${{ hashFiles('**/.terraform.lock.hcl') }}
           restore-keys: |
             ${{ runner.os }}-terraform-

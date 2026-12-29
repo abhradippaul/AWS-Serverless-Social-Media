@@ -28,7 +28,7 @@ jobs:
         with:
           filters: |
             terraform:
-              - 'terraform/**'
+              - 'Terraform/**'
               - '.github/workflows/terraform-ci.yaml'
               - '.github/workflows/ci-cd.yaml'
 
@@ -40,4 +40,8 @@ jobs:
       matrix:
         stack: [Terraform]
     uses: ./.github/workflows/terraform-ci.yaml
+    with:
+      TF_VERSION: "1.17.1"
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache
     secrets: inherit

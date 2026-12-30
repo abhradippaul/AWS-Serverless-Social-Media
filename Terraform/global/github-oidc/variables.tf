@@ -6,12 +6,18 @@ variable "repo_name" {
 variable "allowed_branches" {
   type        = list(string)
   description = "List of GitHub branches allowed to assume the OIDC role (supports wildcards)"
-  default     = ["main"]
+  default     = ["main", "staging", "dev"]
 
   validation {
     condition     = length(var.allowed_branches) > 0
     error_message = "At least one branch must be specified in allowed_branches."
   }
+}
+
+variable "allow_pull_requests" {
+  type        = bool
+  description = "Whether pull_request workflows can assume the OIDC role (e.g. for terraform plan)"
+  default     = true
 }
 
 variable "role_name" {

@@ -1,3 +1,9 @@
+variable "aws_region" {
+  type        = string
+  description = ""
+}
+
+
 variable "environment" {
   description = "Environment Name (prod, staging, dev)"
   type        = string
